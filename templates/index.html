@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpamShield AI — Real-Time SMS &amp; Phishing Detector</title>
+    <style>
+        :root {
+            --bg: #070b14;
+            --card: rgba(17, 24, 39, 0.82);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #6366f1;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+            --safe: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.18), transparent 36%),
+                radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.2), transparent 38%),
+                var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .shell { max-width: 1180px; margin: 0 auto; }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .badge-icon {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid; place-items: center; font-size: 24px;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+        }
+        .brand h1 { font-size: 24px; font-weight: 700; }
+        .brand p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+        .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: #cbd5e1;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 8px var(--safe); }
+
+        .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(18px);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.38);
+        }
+
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: rgba(5, 8, 16, 0.65);
+            color: var(--text);
+            padding: 14px;
+            font-size: 15px;
+            line-height: 1.5;
+            outline: none;
+        }
+        textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
+
+        .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+        .chip {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: #e2e8f0;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .chip:hover { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.5); }
+
+        .primary-btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            cursor: pointer;
+        }
+        .primary-btn:hover { opacity: 0.94; }
+
+        .verdict-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .verdict-label { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
+        .verdict-spam { color: var(--danger); }
+        .verdict-ham { color: var(--safe); }
+
+        .risk-tag {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .risk-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .risk-suspicious { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .risk-safe { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+
+        .bar-wrap { margin-bottom: 18px; }
+        .bar-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
+        .bar-track { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; display: flex; }
+        .bar-spam { background: linear-gradient(90deg, #f97316, #ef4444); transition: width 0.35s ease; }
+        .bar-ham { background: linear-gradient(90deg, #10b981, #22c55e); transition: width 0.35s ease; }
+
+        .tokens-wrap { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .tok {
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .tok-spam { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .tok-ham { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+        .tok-signal { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+        .batch-card { margin-top: 20px; }
+        .batch-stats { display: flex; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <div class="topbar">
+        <div class="brand">
+            <div class="badge-icon">🛡️</div>
+            <div>
+                <h1>SpamShield AI</h1>
+                <p>Explainable Real-Time SMS &amp; Phishing Detection Studio</p>
+            </div>
+        </div>
+        <div class="pills">
+            <div class="pill"><span class="dot"></span> <span id="infoModel">MultinomialNB</span></div>
+            <div class="pill" id="infoVocab">8,404 TF-IDF Features</div>
+            <div class="pill" id="infoAcc">96.86% Accuracy</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="section-title">1. Analyze SMS Message</div>
+            <textarea id="smsInput" placeholder="Paste any SMS or message here...">URGENT! Your mobile number has won a lottery worth ₹10,00,000. Click www.claim-prize.in now!</textarea>
+
+            <div class="presets">
+                <button class="chip" onclick="useSample('URGENT! Your mobile number has won a lottery worth ₹10,00,000. Click www.claim-prize.in now!')">🎰 Lottery Scam</button>
+                <button class="chip" onclick="useSample('Your bank account has been blocked. Verify immediately by clicking this link.')">🏦 Bank Phishing</button>
+                <button class="chip" onclick="useSample('Your OTP is 482913. Do not share it with anyone.')">🔐 Safe OTP</button>
+                <button class="chip" onclick="useSample('Hi Krishna, tomorrow Machine Learning class starts at 9:00 AM in Lab 2.')">🎓 College Note</button>
+            </div>
+
+            <button class="primary-btn" id="analyzeBtn" onclick="analyzeSingle()">🔍 Analyze Message</button>
+        </div>
+
+        <div class="card">
+            <div class="section-title">2. Explainable AI Verdict</div>
+            <div class="verdict-box">
+                <div>
+                    <div class="verdict-label" id="verdictLabel">--</div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="latencyText">Ready</div>
+                </div>
+                <span class="risk-tag risk-safe" id="riskTag">--</span>
+            </div>
+
+            <div class="bar-wrap">
+                <div class="bar-labels">
+                    <span>Spam Confidence: <strong id="spamPct">0%</strong></span>
+                    <span>Safe (Ham): <strong id="hamPct">0%</strong></span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-spam" id="barSpam" style="width:0%"></div>
+                    <div class="bar-ham" id="barHam" style="width:0%"></div>
+                </div>
+            </div>
+
+            <div class="section-title">Top Trigger &amp; Safe Words</div>
+            <div class="tokens-wrap" id="tokenChips">
+                <span style="color:var(--muted);font-size:13px;">Run analysis to inspect TF-IDF word weights.</span>
+            </div>
+
+            <div class="section-title">Heuristic Threat Signals</div>
+            <div class="tokens-wrap" id="signalChips">
+                <span style="color:var(--muted);font-size:13px;">None detected</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card batch-card">
+        <div class="section-title">3. Bulk Inbox Scanner (One Message Per Line)</div>
+        <textarea id="batchInput" style="min-height:110px;">Congratulations! You have been selected for a free vacation package. Reply YES to claim.
+Hi Krishna, can you send me the notes after class?
+Limited time offer! Buy one get one free. Visit our website today.
+Your OTP is 739201 for login. Do not share with anyone.</textarea>
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button class="primary-btn" style="width:auto;padding:11px 22px;" onclick="scanBatch()">📥 Scan Inbox</button>
+            <div class="batch-stats" id="batchStats"></div>
+        </div>
+        <div id="batchTableWrap"></div>
+    </div>
+</div>
+
+<script>
+function useSample(txt) {
+    document.getElementById("smsInput").value = txt;
+    analyzeSingle();
+}
+
+async function loadInfo() {
+    try {
+        const res = await fetch("/api/info");
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById("infoModel").textContent = d.model_type;
+        document.getElementById("infoVocab").textContent = `${d.vocab_size.toLocaleString()} TF-IDF Features`;
+        document.getElementById("infoAcc").textContent = `${d.reported_accuracy} Accuracy`;
+    } catch (_) {}
+}
+
+async function analyzeSingle() {
+    const text = document.getElementById("smsInput").value.trim();
+    if (!text) return;
+
+    const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Error"); return; }
+
+    const vEl = document.getElementById("verdictLabel");
+    vEl.textContent = d.prediction;
+    vEl.className = "verdict-label " + (d.is_spam ? "verdict-spam" : "verdict-ham");
+
+    const rEl = document.getElementById("riskTag");
+    rEl.textContent = d.risk_level;
+    rEl.className = "risk-tag " + (d.risk_level === "High Risk" ? "risk-high" : d.risk_level === "Suspicious" ? "risk-suspicious" : "risk-safe");
+
+    document.getElementById("latencyText").textContent = `Analyzed in ${d.latency_ms} ms`;
+    document.getElementById("spamPct").textContent = `${d.spam_probability}%`;
+    document.getElementById("hamPct").textContent = `${d.ham_probability}%`;
+    document.getElementById("barSpam").style.width = `${d.spam_probability}%`;
+    document.getElementById("barHam").style.width = `${d.ham_probability}%`;
+
+    const tokWrap = document.getElementById("tokenChips");
+    const chips = [];
+    (d.spam_triggers || []).forEach(t => chips.push(`<span class="tok tok-spam">+ ${t.word} (${t.score})</span>`));
+    (d.ham_signals || []).forEach(t => chips.push(`<span class="tok tok-ham">- ${t.word} (${t.score})</span>`));
+    tokWrap.innerHTML = chips.length ? chips.join("") : `<span style="color:var(--muted);font-size:13px;">No strong vocabulary tokens matched.</span>`;
+
+    const sigWrap = document.getElementById("signalChips");
+    sigWrap.innerHTML = (d.threat_signals && d.threat_signals.length)
+        ? d.threat_signals.map(s => `<span class="tok tok-signal">⚠️ ${s}</span>`).join("")
+        : `<span style="color:var(--safe);font-size:13px;">✓ No suspicious URLs or pressure lures detected</span>`;
+}
+
+async function scanBatch() {
+    const messages = document.getElementById("batchInput").value.trim();
+    if (!messages) return;
+    const res = await fetch("/api/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages }),
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Error"); return; }
+
+    document.getElementById("batchStats").innerHTML = `
+        <span class="pill">Total: <strong>${d.total}</strong></span>
+        <span class="pill" style="color:#fca5a5;">Spam: <strong>${d.spam_count}</strong></span>
+        <span class="pill" style="color:#86efac;">Safe: <strong>${d.ham_count}</strong></span>
+    `;
+
+    const rows = d.results.map(r => `
+        <tr>
+            <td><span class="risk-tag ${r.is_spam ? 'risk-high' : 'risk-safe'}">${r.prediction}</span></td>
+            <td>${r.spam_probability}%</td>
+            <td>${r.text}</td>
+        </tr>
+    `).join("");
+
+    document.getElementById("batchTableWrap").innerHTML = `
+        <table>
+            <thead><tr><th>Verdict</th><th>Spam %</th><th>Message</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table>
+    `;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    loadInfo();
+    analyzeSingle();
+    scanBatch();
+});
+</script>
+</body>
+</html>

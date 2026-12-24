@@ -1,110 +1,20 @@
-# 📩 Spam SMS Detection using Machine Learning
+# SpamShield AI — SMS Spam Detection
 
-## 📌 Overview
-This project builds a Machine Learning model to classify SMS messages as **Spam** or **Ham (Legitimate)** using **TF-IDF Vectorization** and the **Multinomial Naive Bayes** algorithm.
+An explainable real-time **SMS & Phishing Detection** web application powered by **TF-IDF Vectorization** and **Multinomial Naive Bayes** (`96.86%` accuracy), built with Flask.
 
-The model converts text messages into numerical features using TF-IDF and predicts whether an SMS is spam or legitimate.
+## Project Structure
 
----
+- `app.py` — Flask web server and REST API (`/`, `/api/info`, `/api/predict`, `/api/batch`)
+- `spam_engine.py` — Inference engine with token-level TF-IDF explainability, heuristic threat signals, and batch scanning
+- `train.py` — Standalone Python training script (replaces Jupyter notebook)
+- `templates/index.html` — Interactive SpamShield AI web UI
+- `spam_sms_model.pkl` & `tfidf_vectorizer.pkl` — Pre-trained model and vectorizer
 
-## 🚀 Features
+## Quick Start
 
-- SMS Text Classification
-- Data Cleaning & Preprocessing
-- TF-IDF Feature Extraction
-- Train-Test Split
-- Multinomial Naive Bayes Classifier
-- Model Evaluation
-- Confusion Matrix
-- Spam Prediction on Custom Messages
-- Model Saving using Joblib
-
----
-
-## 🛠️ Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Scikit-learn
-- Joblib
-
----
-
-## 📂 Dataset
-
-SMS Spam Collection Dataset
-
-The dataset contains over **5,500 SMS messages** labeled as Spam or Ham.
-
----
-
-## 📊 Machine Learning Model
-
-- TF-IDF Vectorizer
-- Multinomial Naive Bayes
-
----
-
-## 📈 Results
-
-- Accuracy: **96.86%**
-
-The trained model successfully classifies spam and legitimate SMS messages with high accuracy.
-
----
-
-## 📁 Project Structure
-
-```
-SPAM_SMS_DETECTION/
-│── spam_sms_detection.ipynb
-│── spam.csv
-│── README.md
-│── requirements.txt
-│── spam_sms_model.pkl
-│── tfidf_vectorizer.pkl
+```powershell
+py -3.13 -m pip install -r requirements.txt
+py -3.13 app.py
 ```
 
----
-
-## ▶️ How to Run
-
-### Clone Repository
-
-```bash
-git clone https://github.com/krishnapal3007/SPAM_SMS_DETECTION.git
-```
-
-### Install Requirements
-
-```bash
-pip install -r requirements.txt
-```
-
-### Run Notebook
-
-```bash
-jupyter notebook spam_sms_detection.ipynb
-```
-
----
-
-## 🧪 Sample Predictions
-
-| Message | Prediction |
-|---------|------------|
-| Congratulations! You won ₹50,000. Click now! | Spam |
-| Hi Krishna, are you coming to college today? | Ham |
-| Your OTP is 482913. | Ham |
-| Limited time offer! Buy one get one free. | Spam |
-
----
-
-## 👨‍💻 Author
-
-**Krishna**
-
-GitHub:
-https://github.com/krishnapal3007
+Open `http://127.0.0.1:5001` in your browser (or press **F5** in VS Code).
